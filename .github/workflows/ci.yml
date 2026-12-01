@@ -1,0 +1,69 @@
+name: FlowOps CI / CD Pipeline
+
+on:
+  push:
+    branches: [main, master, develop]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  validate-and-test:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: flowops_user
+          POSTGRES_PASSWORD: flowops_secure_pass
+          POSTGRES_DB: flowops_db
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'npm'
+
+      - name: Install Monorepo Dependencies
+        run: npm install
+
+      - name: Generate Prisma Client
+        run: npm run db:generate
+        env:
+          DATABASE_URL: postgresql://flowops_user:flowops_secure_pass@localhost:5432/flowops_db?schema=public
+
+      - name: Run Database Migrations
+        run: npm run db:migrate -- --skip-seed
+        env:
+          DATABASE_URL: postgresql://flowops_user:flowops_secure_pass@localhost:5432/flowops_db?schema=public
+
+      - name: Run Backend Integration & Security Tests
+        run: npm run test
+        env:
+          NODE_ENV: test
+          DATABASE_URL: postgresql://flowops_user:flowops_secure_pass@localhost:5432/flowops_db?schema=public
+          JWT_SECRET: test_jwt_secret_flowops_super_secure_32_characters_minimum
+
+      - name: Build Monorepo Artifacts
+        run: npm run build

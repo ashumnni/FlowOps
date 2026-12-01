@@ -1,0 +1,126 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "FlowOps REST API",
+    "version": "1.0.0",
+    "description": "Multi-tenant Business Operations Management SaaS REST API specification."
+  },
+  "servers": [
+    {
+      "url": "/api/v1",
+      "description": "API v1 Endpoint"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      },
+      "orgHeader": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-Organization-Id"
+      }
+    }
+  },
+  "security": [
+    {
+      "bearerAuth": [],
+      "orgHeader": []
+    }
+  ],
+  "paths": {
+    "/auth/register": {
+      "post": {
+        "summary": "Register a new user and create their initial organization",
+        "security": [],
+        "responses": { "201": { "description": "User created" } }
+      }
+    },
+    "/auth/login": {
+      "post": {
+        "summary": "Authenticate with email and password",
+        "security": [],
+        "responses": { "200": { "description": "Login successful" } }
+      }
+    },
+    "/auth/me": {
+      "get": {
+        "summary": "Get authenticated user profile and memberships",
+        "responses": { "200": { "description": "User profile" } }
+      }
+    },
+    "/organizations": {
+      "get": {
+        "summary": "List accessible organizations for user",
+        "responses": { "200": { "description": "Organizations list" } }
+      }
+    },
+    "/organizations/current": {
+      "get": {
+        "summary": "Get details of current active organization",
+        "responses": { "200": { "description": "Organization details" } }
+      }
+    },
+    "/employees": {
+      "get": {
+        "summary": "List organization employees with filters & pagination",
+        "responses": { "200": { "description": "Employee directory" } }
+      },
+      "post": {
+        "summary": "Add or invite employee to organization",
+        "responses": { "201": { "description": "Employee added" } }
+      }
+    },
+    "/projects": {
+      "get": {
+        "summary": "List organization projects",
+        "responses": { "200": { "description": "Projects list" } }
+      },
+      "post": {
+        "summary": "Create new project",
+        "responses": { "201": { "description": "Project created" } }
+      }
+    },
+    "/tasks": {
+      "get": {
+        "summary": "List tasks (kanban view or list view)",
+        "responses": { "200": { "description": "Tasks retrieved" } }
+      },
+      "post": {
+        "summary": "Create new task",
+        "responses": { "201": { "description": "Task created" } }
+      }
+    },
+    "/tasks/{id}/status": {
+      "patch": {
+        "summary": "Update task status (drag-and-drop)",
+        "responses": { "200": { "description": "Status updated and workflow triggered" } }
+      }
+    },
+    "/workflows": {
+      "get": {
+        "summary": "List configured automation workflows",
+        "responses": { "200": { "description": "Workflows list" } }
+      },
+      "post": {
+        "summary": "Create rule-based automation workflow",
+        "responses": { "201": { "description": "Workflow created" } }
+      }
+    },
+    "/analytics/overview": {
+      "get": {
+        "summary": "Get live calculated KPI overview and metrics",
+        "responses": { "200": { "description": "Dashboard analytics" } }
+      }
+    },
+    "/search": {
+      "get": {
+        "summary": "Global search across employees, teams, projects, and tasks",
+        "responses": { "200": { "description": "Search results" } }
+      }
+    }
+  }
+}
