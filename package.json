@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "description": "FlowOps - Enterprise Business Operations SaaS Monorepo",
+  "packageManager": "npm@11.6.2",
   "workspaces": [
     "apps/*",
     "packages/*"
